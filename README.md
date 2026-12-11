@@ -405,32 +405,6 @@ LR_list <- loadingLR_spatalk(sample = samples, directory = rds_paths)
 
 ---
 
-## Recommended workflow
-
-```text
-per-sample CCC results (CellChat / SpaTalk / CSV)
-        │
-        ▼
- loadingLR_*  /  loadingPWY_*
-        │
-        ├──► calculate_heterogeneity  (cohort variability)
-        │
-        ▼
-   screenLR / screenPWY
-        │
-        ├──► LRrankplot / LRpiechart / LRheatmap
-        │
-        ▼
-   LR_matrix / PWY_matrix
-        │
-        ├──► matrix_heatmap / feature_boxplot
-        │
-        ▼
- dimensionality_clustering  →  plot_pca
-```
-
----
-
 ## Citation / contact
 
 Maintainer: Mengrui Zhang (<mrzhang@stanford.edu>)
