@@ -32,12 +32,6 @@ if (!requireNamespace("devtools", quietly = TRUE))
 devtools::install_github("HanLabCollaboration/MultiSPICE")
 ```
 
-Or install from a local clone:
-
-```r
-devtools::install("/path/to/MultiSPICE")
-```
-
 ---
 
 ## Example data
