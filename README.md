@@ -82,6 +82,8 @@ table(meta$group)
 
 ### 1. Load multi-sample LR tables
 
+**Option A — example CSV tables (this tutorial):**
+
 ```r
 LR_list <- loadingLR_dataframe(lr_csv, sample_col = "sample")
 # Named list: one data frame per sample
@@ -91,13 +93,47 @@ length(LR_list)
 head(LR_list[[1]])
 ```
 
-If you already have CellChat objects instead of CSV tables:
+**Option B — CellChat objects (typical real-data workflow):**
+
+Run CellChat separately on each sample, save one RDS per sample, then load them together into MultiSPICE:
 
 ```r
-# LR_list <- loadingLR_cellchat(sample = samples, directory = rds_paths, value = "pval")
-# SpaTalk:
-# LR_list <- loadingLR_spatalk(sample = samples, directory = rds_paths)
+# 1) For each sample, run CellChat and save a single-sample object, e.g.:
+#    saveRDS(cellchat_obj, file = "cellchat/Sample1_cellchat.rds")
+
+# 2) Point MultiSPICE at the saved objects (one path per sample)
+samples <- c("Sample1", "Sample2", "Sample3")
+rds_paths <- c(
+  "cellchat/Sample1_cellchat.rds",
+  "cellchat/Sample2_cellchat.rds",
+  "cellchat/Sample3_cellchat.rds"
+)
+
+LR_list <- loadingLR_cellchat(
+  sample = samples,
+  directory = rds_paths,
+  value = "pval"
+)
+
+PWY_list <- loadingPWY_cellchat(
+  sample = samples,
+  directory = rds_paths,
+  value = "prob"
+)
 ```
+
+If the CellChat objects are already in memory, pass a named list instead:
+
+```r
+LR_list <- loadingLR_cellchat(
+  input_list = list(Sample1 = cellchat1, Sample2 = cellchat2, Sample3 = cellchat3),
+  value = "pval"
+)
+```
+
+After either option, the remaining MultiSPICE steps (`screenLR`, plots, `LR_matrix`, etc.) are the same.
+
+SpaTalk users can load with `loadingLR_spatalk(sample = samples, directory = rds_paths)`.
 
 ### 2. Explore heterogeneity
 
@@ -369,9 +405,22 @@ matrix_heatmap(
 
 ### CellChat objects
 
+MultiSPICE expects **one CellChat object per sample** (not a multi-sample merged CellChat object).
+
+Recommended workflow:
+
+1. Run CellChat on each sample independently.  
+2. Save each result as a single RDS file.  
+3. Load all sample RDS files with `loadingLR_cellchat()` / `loadingPWY_cellchat()`.  
+4. Continue with screening, visualization, and feature-matrix analysis.
+
 ```r
+# From saved single-sample RDS files
 LR_list  <- loadingLR_cellchat(sample = samples, directory = rds_paths, value = "pval")
 PWY_list <- loadingPWY_cellchat(sample = samples, directory = rds_paths, value = "prob")
+
+# Or from an in-memory named list of CellChat objects
+LR_list <- loadingLR_cellchat(input_list = cellchat_list, value = "pval")
 ```
 
 ### SpaTalk objects
